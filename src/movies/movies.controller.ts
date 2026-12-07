@@ -16,6 +16,8 @@ import { CacheInterceptor, CacheTTL } from '@nestjs/cache-manager';
 import { MoviesService } from './movies.service';
 import { InternalApiKeyGuard } from '../guards/internal-api-key.guard';
 import { ReadAccessGuard } from '../guards/read-access.guard';
+import { PartnerEndpoint } from '../partners/openapi/partner-endpoint.decorator';
+import { partnerSchemaRef } from '../partners/openapi/partner-openapi.schemas';
 import type {
   MovieResponse,
   MultiCityMovieResponse,
@@ -34,6 +36,13 @@ export class MoviesController {
 
   @Get()
   @UseGuards(ReadAccessGuard)
+  @PartnerEndpoint({
+    tag: 'Filmy',
+    summary: 'Katalog filmów (paginowany)',
+    description:
+      'Bez limit zwraca cały katalog, także filmy bez seansów; używajcie page i limit.',
+    response: partnerSchemaRef('MoviesPage'),
+  })
   getMovies(
     @Query() query: GetMoviesQueryDto,
   ): Promise<PaginatedResponse<MovieSummaryResponse>> {
@@ -59,6 +68,12 @@ export class MoviesController {
 
   @Get(':slug')
   @UseGuards(ReadAccessGuard)
+  @PartnerEndpoint({
+    tag: 'Filmy',
+    summary: 'Szczegóły filmu',
+    response: partnerSchemaRef('Movie'),
+    notFound: 'Nie ma filmu o takim slugu.',
+  })
   async getMovieBySlug(@Param('slug') slug: string): Promise<MovieResponse> {
     const movie = await this.moviesService.getMovieBySlug(slug);
     if (!movie) {

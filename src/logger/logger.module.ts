@@ -53,6 +53,12 @@ import type { Params } from 'nestjs-pino';
           pinoHttp: {
             level: logLevel,
             transport: { targets },
+            // Partner name set by ReadAccessGuard, so partner traffic is
+            // visible in the request logs (the key itself is redacted).
+            customProps: (req) => {
+              const partner = (req as { partner?: string }).partner;
+              return partner ? { partner } : {};
+            },
             redact: [
               'req.headers.authorization',
               'req.headers["x-api-key"]',

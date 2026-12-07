@@ -11,6 +11,7 @@ export {
   socialsPlansTable as socials_plans,
   socialsPlanMediaTable as socials_plan_media,
 } from './socials_plans.schema';
+export { partnerApiUsageTable as partner_api_usage } from './partner_api_usage.schema';
 export { moviesTable as movies } from './movies.schema';
 export { moviesActorsTable as movies_actors } from './movies_actors.schema';
 export { moviesCountriesTable as movies_countries } from './movies_countries.schema';

@@ -16,6 +16,8 @@ import {
 import { ScreeningsService } from './screenings.service';
 import { InternalApiKeyGuard } from '../guards/internal-api-key.guard';
 import { ReadAccessGuard } from '../guards/read-access.guard';
+import { PartnerEndpoint } from '../partners/openapi/partner-endpoint.decorator';
+import { partnerSchemaRef } from '../partners/openapi/partner-openapi.schemas';
 import { GetScreeningsQueryDto } from './dto/get-screenings-query.dto';
 import { GetLastUpdatedQueryDto } from './dto/get-last-updated-query.dto';
 import { GetRecentScreeningsQueryDto } from './dto/get-recent-screenings-query.dto';
@@ -40,6 +42,18 @@ export class ScreeningsController {
 
   @Get()
   @UseGuards(ReadAccessGuard)
+  @PartnerEndpoint({
+    tag: 'Seanse',
+    summary: 'Seanse pogrupowane po filmach',
+    description:
+      'Domyślnie od dziś przez 30 dni. Z parametrem movieId odpowiedź to płaska lista seansów (Screening[]), bez grupowania.',
+    response: {
+      oneOf: [
+        { type: 'array', items: partnerSchemaRef('ScreeningGroup') },
+        { type: 'array', items: partnerSchemaRef('Screening') },
+      ],
+    },
+  })
   getScreenings(
     @Query() query: GetScreeningsQueryDto,
   ): Promise<(ScreeningResponse | ScreeningGroupResponse)[]> {

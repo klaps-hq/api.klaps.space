@@ -79,6 +79,11 @@ export class PartnerApiKeysService {
     }
   }
 
+  /** Names of partners with at least one active key. */
+  listPartners(): string[] {
+    return [...new Set(this.keys.values())].sort();
+  }
+
   /** Returns the partner name for a valid key, or null. */
   resolvePartner(key: unknown): string | null {
     if (typeof key !== 'string' || !key.startsWith(PARTNER_API_KEY_PREFIX)) {

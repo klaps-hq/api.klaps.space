@@ -127,6 +127,13 @@
       "when": 1793652889544,
       "tag": "0017_cinema_postal_code_duplicates",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796650493366,
+      "tag": "0018_partner_api_usage",
+      "breakpoints": true
     }
   ]
 }
