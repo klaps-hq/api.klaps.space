@@ -4,6 +4,7 @@ import { PartnerApiKeysService } from './partner-api-keys.service';
 import { PartnerUsageRepository } from './partner-usage.repository';
 import { PartnerUsageService } from './partner-usage.service';
 import { PartnerUsageInterceptor } from './partner-usage.interceptor';
+import { PartnerResponseInterceptor } from './partner-response.interceptor';
 import { PartnersController } from './partners.controller';
 
 /**
@@ -19,6 +20,7 @@ import { PartnersController } from './partners.controller';
     PartnerUsageRepository,
     PartnerUsageService,
     { provide: APP_INTERCEPTOR, useClass: PartnerUsageInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: PartnerResponseInterceptor },
   ],
   exports: [PartnerApiKeysService],
 })

@@ -3,9 +3,8 @@ import type { ReferenceObject, SchemaObject } from '@nestjs/swagger';
 /**
  * Response schemas of the partner API. The response types are TypeScript
  * type aliases, which @nestjs/swagger cannot introspect, so they are
- * described here. Fields derived from third-party sources that partners
- * must not republish (Filmweb ids, links and ratings) are left out on
- * purpose; the spec says undocumented fields are not part of the contract.
+ * described here. Filmweb-derived fields (ids, links, ratings) are not
+ * documented: PartnerResponseInterceptor strips them from partner responses.
  */
 
 type Schema = SchemaObject | ReferenceObject;
