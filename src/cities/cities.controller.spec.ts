@@ -1,6 +1,7 @@
 import { Test } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { PartnerApiKeysService } from '../partners/partner-api-keys.service';
 import { CitiesController } from './cities.controller';
 import { CitiesService } from './cities.service';
 
@@ -40,6 +41,10 @@ describe('CitiesController', () => {
             createCitiesBatch: jest.fn(),
             updateCityBySlug: jest.fn(),
           },
+        },
+        {
+          provide: PartnerApiKeysService,
+          useValue: { resolvePartner: jest.fn().mockReturnValue(null) },
         },
         {
           provide: ConfigService,

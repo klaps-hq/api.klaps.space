@@ -15,6 +15,7 @@ import {
 import { CacheInterceptor, CacheTTL } from '@nestjs/cache-manager';
 import { MoviesService } from './movies.service';
 import { InternalApiKeyGuard } from '../guards/internal-api-key.guard';
+import { ReadAccessGuard } from '../guards/read-access.guard';
 import type {
   MovieResponse,
   MultiCityMovieResponse,
@@ -32,7 +33,7 @@ export class MoviesController {
   constructor(private readonly moviesService: MoviesService) {}
 
   @Get()
-  @UseGuards(InternalApiKeyGuard)
+  @UseGuards(ReadAccessGuard)
   getMovies(
     @Query() query: GetMoviesQueryDto,
   ): Promise<PaginatedResponse<MovieSummaryResponse>> {
@@ -57,7 +58,7 @@ export class MoviesController {
   }
 
   @Get(':slug')
-  @UseGuards(InternalApiKeyGuard)
+  @UseGuards(ReadAccessGuard)
   async getMovieBySlug(@Param('slug') slug: string): Promise<MovieResponse> {
     const movie = await this.moviesService.getMovieBySlug(slug);
     if (!movie) {

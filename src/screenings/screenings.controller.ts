@@ -15,6 +15,7 @@ import {
 } from '@nestjs/common';
 import { ScreeningsService } from './screenings.service';
 import { InternalApiKeyGuard } from '../guards/internal-api-key.guard';
+import { ReadAccessGuard } from '../guards/read-access.guard';
 import { GetScreeningsQueryDto } from './dto/get-screenings-query.dto';
 import { GetLastUpdatedQueryDto } from './dto/get-last-updated-query.dto';
 import { GetRecentScreeningsQueryDto } from './dto/get-recent-screenings-query.dto';
@@ -38,7 +39,7 @@ export class ScreeningsController {
   constructor(private readonly screeningsService: ScreeningsService) {}
 
   @Get()
-  @UseGuards(InternalApiKeyGuard)
+  @UseGuards(ReadAccessGuard)
   getScreenings(
     @Query() query: GetScreeningsQueryDto,
   ): Promise<(ScreeningResponse | ScreeningGroupResponse)[]> {

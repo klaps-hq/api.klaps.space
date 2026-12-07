@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common';
 import { CitiesService } from './cities.service';
 import { InternalApiKeyGuard } from '../guards/internal-api-key.guard';
+import { ReadAccessGuard } from '../guards/read-access.guard';
 import type { CityDetailResponse, CityResponse } from './cities.types';
 import { CreateCitiesBatchDto } from './dto/create-cities-batch.dto';
 import { UpdateCityDto } from './dto/update-city.dto';
@@ -24,7 +25,7 @@ export class CitiesController {
   constructor(private readonly citiesService: CitiesService) {}
 
   @Get()
-  @UseGuards(InternalApiKeyGuard)
+  @UseGuards(ReadAccessGuard)
   getCities(): Promise<CityResponse[]> {
     return this.citiesService.getCities();
   }
