@@ -84,6 +84,9 @@ const mockDb = {
     series_aliases: {
       findFirst: jest.fn(),
     },
+    movie_releases: {
+      findFirst: jest.fn(),
+    },
   },
   selectDistinct: mockSelectDistinct,
   select: mockSelect,
@@ -354,6 +357,14 @@ describe('ScreeningsRepository', () => {
                 with: { city: expect.anything() },
               }),
               series: { columns: { slug: true } },
+              release: {
+                columns: { url: true },
+                with: {
+                  distributor: {
+                    columns: expect.objectContaining({ slug: true }),
+                  },
+                },
+              },
             },
             where: expect.anything(),
           }),
@@ -501,7 +512,10 @@ describe('ScreeningsRepository', () => {
           movies_directors: { with: { director: true } },
           screenings: {
             where: expect.anything(),
-            with: { cinema: { with: { city: true } } },
+            with: {
+              cinema: { with: { city: true } },
+              release: expect.objectContaining({ columns: { url: true } }),
+            },
           },
         },
       });
@@ -763,6 +777,65 @@ describe('ScreeningsRepository', () => {
       });
       // The alias already exists: no new series.
       expect(mockInsert).toHaveBeenCalledTimes(1);
+    });
+
+    it('never writes the hand-set release, so a scraper run keeps it', async () => {
+      mockDb.query.screenings.findFirst.mockResolvedValue({ id: 1 });
+
+      await repo.insert(dto);
+
+      const [{ set }] = mockOnDuplicateKeyUpdate.mock.calls[0] as [
+        { set: Record<string, unknown> },
+      ];
+      expect(set).not.toHaveProperty('releaseId');
+    });
+  });
+
+  describe('update releaseId', () => {
+    const setMock = () =>
+      (mockDb.update.mock.results[0].value as { set: jest.Mock }).set;
+
+    it('attaches a release of the same film', async () => {
+      mockDb.query.movie_releases.findFirst.mockResolvedValue({ movieId: 42 });
+      mockDb.query.screenings.findFirst.mockResolvedValue({
+        id: 1,
+        movieId: 42,
+      });
+
+      await repo.update(1, { releaseId: 3 });
+
+      expect(setMock()).toHaveBeenCalledWith(
+        expect.objectContaining({ releaseId: 3 }),
+      );
+    });
+
+    it('rejects a release of another film', async () => {
+      mockDb.query.movie_releases.findFirst.mockResolvedValue({ movieId: 7 });
+      mockDb.query.screenings.findFirst.mockResolvedValue({ movieId: 42 });
+
+      await expect(repo.update(1, { releaseId: 3 })).rejects.toThrow(
+        'releaseId 3 belongs to movie 7, not 42',
+      );
+      expect(mockDb.update).not.toHaveBeenCalled();
+    });
+
+    it('rejects an unknown release', async () => {
+      mockDb.query.movie_releases.findFirst.mockResolvedValue(undefined);
+
+      await expect(repo.update(1, { releaseId: 3 })).rejects.toThrow(
+        'releaseId 3 does not exist',
+      );
+    });
+
+    it('detaches the release without a lookup', async () => {
+      mockDb.query.screenings.findFirst.mockResolvedValue({ id: 1 });
+
+      await repo.update(1, { releaseId: null });
+
+      expect(mockDb.query.movie_releases.findFirst).not.toHaveBeenCalled();
+      expect(setMock()).toHaveBeenCalledWith(
+        expect.objectContaining({ releaseId: null }),
+      );
     });
   });
 

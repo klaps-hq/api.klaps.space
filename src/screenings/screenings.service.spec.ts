@@ -566,6 +566,7 @@ describe('ScreeningsService', () => {
         specialLabel: null,
         editionNote: null,
         seriesId: null,
+        releaseId: null,
         createdAt: new Date(),
         updatedAt: new Date(),
       };

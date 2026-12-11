@@ -1,5 +1,6 @@
 import { screeningsTable } from '../database/schemas/screenings.schema';
 import type { SpecialType } from '../database/schemas/series.schema';
+import type { ScreeningDistributorResponse } from '../distributors/distributors.types';
 import type { CinemaSummaryResponse } from '../cinemas/cinemas.types';
 import type {
   MovieSummaryResponse,
@@ -46,6 +47,8 @@ export type ScreeningResponse = {
   editionNote: string | null;
   seriesId: number | null;
   seriesSlug: string | null;
+  /** Distributor of the release the screening belongs to. */
+  distributor: ScreeningDistributorResponse | null;
   cinema: CinemaSummaryResponse;
 };
 
