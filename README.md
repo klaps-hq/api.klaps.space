@@ -173,6 +173,7 @@ FRONTEND_URL=http://localhost:3000
 | `PORT`             | No       | Server port (default: `5000`)                                      |
 | `DATABASE_URL`     | Yes      | PostgreSQL connection string                                            |
 | `INTERNAL_API_KEY` | Yes      | API key for authenticating internal/scrapper requests              |
+| `PARTNER_API_KEYS` | No       | Read-only partner keys, `name:sha256` pairs, comma separated (partner docs: `/api/v2/docs`, spec: `/api/v2/openapi.json`) |
 | `FRONTEND_URL`     | No       | Allowed CORS origin for the frontend                               |
 | `LOG_LEVEL`        | No       | Pino log level: `debug`, `info`, `warn`, `error` (default: `debug` dev / `info` prod) |
 | `LOG_FILE`         | No       | Path to additional log file output; if unset, logs go to stdout only |

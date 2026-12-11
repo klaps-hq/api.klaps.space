@@ -14,6 +14,9 @@ import {
 } from '@nestjs/common';
 import { CinemasService } from './cinemas.service';
 import { InternalApiKeyGuard } from '../guards/internal-api-key.guard';
+import { ReadAccessGuard } from '../guards/read-access.guard';
+import { PartnerEndpoint } from '../partners/openapi/partner-endpoint.decorator';
+import { partnerSchemaRef } from '../partners/openapi/partner-openapi.schemas';
 import type { CinemaResponse, CinemaSummaryResponse } from './cinemas.types';
 import { GetCinemasQueryDto } from './dto/get-cinemas-query.dto';
 import { CreateCinemasBatchDto } from './dto/create-cinemas-batch.dto';
@@ -25,7 +28,12 @@ export class CinemasController {
   constructor(private readonly cinemasService: CinemasService) {}
 
   @Get()
-  @UseGuards(InternalApiKeyGuard)
+  @UseGuards(ReadAccessGuard)
+  @PartnerEndpoint({
+    tag: 'Kina',
+    summary: 'Lista kin',
+    response: { type: 'array', items: partnerSchemaRef('CinemaSummary') },
+  })
   getCinemas(
     @Query() query: GetCinemasQueryDto,
   ): Promise<CinemaSummaryResponse[]> {
@@ -33,7 +41,13 @@ export class CinemasController {
   }
 
   @Get(':slug')
-  @UseGuards(InternalApiKeyGuard)
+  @UseGuards(ReadAccessGuard)
+  @PartnerEndpoint({
+    tag: 'Kina',
+    summary: 'Szczegóły kina',
+    response: partnerSchemaRef('Cinema'),
+    notFound: 'Nie ma kina o takim slugu.',
+  })
   async getCinemaBySlug(@Param('slug') slug: string): Promise<CinemaResponse> {
     const cinema = await this.cinemasService.getCinemaBySlug(slug);
     if (!cinema) throw new NotFoundException(`Cinema "${slug}" not found`);

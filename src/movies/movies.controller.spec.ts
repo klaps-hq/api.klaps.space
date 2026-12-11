@@ -1,6 +1,7 @@
 import { Test } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { PartnerApiKeysService } from '../partners/partner-api-keys.service';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { MoviesController } from './movies.controller';
 import { MoviesService } from './movies.service';
@@ -83,6 +84,10 @@ describe('MoviesController', () => {
             getMultiCityMovies: jest.fn(),
             createMoviesBatch: jest.fn(),
           },
+        },
+        {
+          provide: PartnerApiKeysService,
+          useValue: { resolvePartner: jest.fn().mockReturnValue(null) },
         },
         {
           provide: ConfigService,
