@@ -19,7 +19,11 @@ import { LandingIntrosModule } from './landing-intros/landing-intros.module';
 import { AdminModule } from './admin/admin.module';
 import { SeriesModule } from './series/series.module';
 import { TicketingMatchesModule } from './ticketing-matches/ticketing-matches.module';
-import { InternalBypassThrottlerGuard } from './guards/internal-bypass-throttler.guard';
+import {
+  InternalBypassThrottlerGuard,
+  PARTNER_THROTTLER_NAME,
+} from './guards/internal-bypass-throttler.guard';
+import { PartnersModule } from './partners/partners.module';
 import { DatabaseExceptionFilter } from './common/filters/database-exception.filter';
 import { AppLoggerModule } from './logger/logger.module';
 import { HealthModule } from './health/health.module';
@@ -30,6 +34,7 @@ import { HealthModule } from './health/health.module';
     ScheduleModule.forRoot(),
     AppLoggerModule,
     DatabaseModule,
+    PartnersModule,
     HealthModule,
     MoviesModule,
     CitiesModule,
@@ -49,6 +54,9 @@ import { HealthModule } from './health/health.module';
     ThrottlerModule.forRoot([
       { name: 'short', ttl: 10_000, limit: 30 },
       { name: 'long', ttl: 60_000, limit: 100 },
+      // Partner keys only (the guard skips it for other traffic): an hourly
+      // budget per key, generous for a full sync every few hours.
+      { name: PARTNER_THROTTLER_NAME, ttl: 3_600_000, limit: 1000 },
     ]),
   ],
   providers: [

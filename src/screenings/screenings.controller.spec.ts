@@ -1,6 +1,7 @@
 import { Test } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { PartnerApiKeysService } from '../partners/partner-api-keys.service';
 import { ScreeningsController } from './screenings.controller';
 import { ScreeningsService } from './screenings.service';
 
@@ -22,6 +23,10 @@ describe('ScreeningsController', () => {
             getRandomRetroScreening: jest.fn(),
             createScreening: jest.fn(),
           },
+        },
+        {
+          provide: PartnerApiKeysService,
+          useValue: { resolvePartner: jest.fn().mockReturnValue(null) },
         },
         {
           provide: ConfigService,

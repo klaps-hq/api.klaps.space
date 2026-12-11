@@ -6,6 +6,7 @@ import { Logger as PinoLogger } from 'nestjs-pino';
 import helmet from 'helmet';
 import compression from 'compression';
 import { json } from 'express';
+import { setupPartnerDocs } from './partners/openapi/partner-openapi';
 
 const DEFAULT_PORT = 5000;
 
@@ -38,6 +39,9 @@ async function bootstrap() {
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Internal-API-Key'],
     credentials: true,
   });
+
+  // Public partner API docs: /api/v2/docs (UI) and /api/v2/openapi.json.
+  setupPartnerDocs(app);
 
   app.useGlobalPipes(
     new ValidationPipe({
