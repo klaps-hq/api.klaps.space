@@ -80,6 +80,7 @@ const makeScreening = (
   specialLabel: null,
   editionNote: null,
   seriesId: null,
+  releaseId: null,
   createdAt: new Date('2025-01-01'),
   updatedAt: new Date('2025-01-01'),
   movie: overrides.movie ?? makeMovie(),

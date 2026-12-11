@@ -20,6 +20,10 @@ export { moviesGenresTable as movies_genres } from './movies_genres.schema';
 export { moviesScriptwritersTable as movies_scriptwriters } from './movies_scriptwriters.schema';
 export { screeningsTable as screenings } from './screenings.schema';
 export {
+  distributorsTable as distributors,
+  movieReleasesTable as movie_releases,
+} from './distributors.schema';
+export {
   seriesTable as series,
   seriesAliasesTable as series_aliases,
 } from './series.schema';

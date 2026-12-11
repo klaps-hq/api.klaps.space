@@ -5,6 +5,10 @@ import type {
 import { mapCinemaSummary } from '../cinemas/cinemas.mapper';
 import { mapMovieSummary } from '../movies/movies.mapper';
 import type { SpecialType } from '../database/schemas/series.schema';
+import {
+  mapScreeningDistributor,
+  type ScreeningReleaseInput,
+} from '../distributors/distributors.mapper';
 
 type ScreeningInput = {
   id: number;
@@ -18,6 +22,7 @@ type ScreeningInput = {
   editionNote?: string | null;
   seriesId?: number | null;
   series?: { slug: string } | null;
+  release?: ScreeningReleaseInput | null;
   cinema?: Parameters<typeof mapCinemaSummary>[0] | null;
 };
 
@@ -70,6 +75,7 @@ export const mapScreening = (screening: ScreeningInput): ScreeningResponse => {
     editionNote: screening.editionNote ?? null,
     seriesId: screening.seriesId ?? null,
     seriesSlug: screening.series?.slug ?? null,
+    distributor: mapScreeningDistributor(screening.release),
     cinema: screening.cinema
       ? mapCinemaSummary(screening.cinema)
       : EMPTY_CINEMA,

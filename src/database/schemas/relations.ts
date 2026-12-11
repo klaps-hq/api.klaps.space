@@ -15,6 +15,7 @@ import { scriptwritersTable } from './scriptwriters.schema';
 import { screeningsTable } from './screenings.schema';
 import { showtimesTable } from './showtimes.schema';
 import { seriesAliasesTable, seriesTable } from './series.schema';
+import { distributorsTable, movieReleasesTable } from './distributors.schema';
 import { socialsPostsTable } from './socials_posts.schema';
 import {
   socialsPlanMediaTable,
@@ -156,7 +157,33 @@ export const screeningsRelations = relations(screeningsTable, ({ one }) => ({
     fields: [screeningsTable.seriesId],
     references: [seriesTable.id],
   }),
+  release: one(movieReleasesTable, {
+    fields: [screeningsTable.releaseId],
+    references: [movieReleasesTable.id],
+  }),
 }));
+
+export const distributorsRelations = relations(
+  distributorsTable,
+  ({ many }) => ({
+    releases: many(movieReleasesTable),
+  }),
+);
+
+export const movieReleasesRelations = relations(
+  movieReleasesTable,
+  ({ one, many }) => ({
+    movie: one(moviesTable, {
+      fields: [movieReleasesTable.movieId],
+      references: [moviesTable.id],
+    }),
+    distributor: one(distributorsTable, {
+      fields: [movieReleasesTable.distributorId],
+      references: [distributorsTable.id],
+    }),
+    screenings: many(screeningsTable),
+  }),
+);
 
 export const seriesRelations = relations(seriesTable, ({ many }) => ({
   screenings: many(screeningsTable),
