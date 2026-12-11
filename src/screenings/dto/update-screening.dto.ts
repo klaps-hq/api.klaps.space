@@ -86,4 +86,11 @@ export class UpdateScreeningDto {
   @ValidateNested()
   @Type(() => ScreeningSeriesDto)
   series?: ScreeningSeriesDto | null;
+
+  // Hand-set distributor release (POST /distributors/:slug/releases); null
+  // detaches it. Not in CreateScreeningDto, so the scraper never resets it.
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  releaseId?: number | null;
 }

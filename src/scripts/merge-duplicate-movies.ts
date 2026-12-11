@@ -14,10 +14,10 @@
  * id really points at will be inserted as its own row on the next scraper run.
  *
  * Merging moves everything that references the duplicate (screenings, the
- * movies_* join tables, socials_posts) onto the canonical row, skipping rows
- * that would violate a unique constraint, then deletes the duplicate. When the
- * duplicate frees the un-suffixed slug, the canonical row takes it over - that
- * URL is the one search engines already know.
+ * movies_* join tables, socials_posts, movie_releases) onto the canonical row,
+ * skipping rows that would violate a unique constraint, then deletes the
+ * duplicate. When the duplicate frees the un-suffixed slug, the canonical row
+ * takes it over - that URL is the one search engines already know.
  *
  * Runs in a single transaction; --dry-run rolls it back. Idempotent.
  *
@@ -228,10 +228,12 @@ const mergeInto = async (
     ]);
   }
 
-  await client.query(
-    `UPDATE socials_posts SET "movieId" = $1 WHERE "movieId" = $2`,
-    [canonicalId, duplicateId],
-  );
+  for (const table of ['socials_posts', 'movie_releases']) {
+    await client.query(
+      `UPDATE ${table} SET "movieId" = $1 WHERE "movieId" = $2`,
+      [canonicalId, duplicateId],
+    );
+  }
 
   await client.query(`DELETE FROM movies WHERE id = $1`, [duplicateId]);
 };

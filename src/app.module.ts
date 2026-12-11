@@ -18,6 +18,7 @@ import { SitemapModule } from './sitemap/sitemap.module';
 import { LandingIntrosModule } from './landing-intros/landing-intros.module';
 import { AdminModule } from './admin/admin.module';
 import { SeriesModule } from './series/series.module';
+import { DistributorsModule } from './distributors/distributors.module';
 import { TicketingMatchesModule } from './ticketing-matches/ticketing-matches.module';
 import {
   InternalBypassThrottlerGuard,
@@ -50,6 +51,7 @@ import { HealthModule } from './health/health.module';
     SitemapModule,
     AdminModule,
     SeriesModule,
+    DistributorsModule,
     TicketingMatchesModule,
     ThrottlerModule.forRoot([
       { name: 'short', ttl: 10_000, limit: 30 },

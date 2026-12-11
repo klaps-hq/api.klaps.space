@@ -240,9 +240,31 @@ const screening = obj(
     editionNote: nstr('Krótka notka, np. "30. rocznica", "4K".'),
     seriesId: nint(),
     seriesSlug: nstr('Cykl, do którego należy seans.'),
+    distributor: {
+      // OpenAPI 3.0 ignores siblings of $ref, so the nullable ref is wrapped.
+      allOf: [ref('ScreeningDistributor')],
+      nullable: true,
+      description:
+        'Dystrybutor wydania (repremiery, cyklu); null, gdy nieznany.',
+    },
     cinema: ref('CinemaSummary'),
   },
   'Seans.',
+);
+
+const screeningDistributor = obj(
+  {
+    slug: str(),
+    name: str('Nazwa, np. "RESET".'),
+    logoUrl: nstr('Białe logo na ciemne tło.'),
+    url: nstr(
+      'Strona filmu u dystrybutora, a gdy jej brak, strona dystrybutora.',
+    ),
+    isPartner: bool(
+      'Partner klaps.space; linki do niego oznaczamy rel="sponsored".',
+    ),
+  },
+  'Dystrybutor wydania.',
 );
 
 const screeningGroup = obj(
@@ -283,6 +305,7 @@ export const PARTNER_OPENAPI_SCHEMAS: Record<string, SchemaObject> = {
   PaginationMeta: paginationMeta,
   MoviesPage: moviesPage,
   Screening: screening,
+  ScreeningDistributor: screeningDistributor,
   ScreeningGroup: screeningGroup,
   Error: error,
 };

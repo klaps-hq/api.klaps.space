@@ -27,6 +27,7 @@ import type {
 } from './dto/create-screening.dto';
 import type { SpecialType } from '../database/schemas/series.schema';
 import { toSlug } from '../lib/slug';
+import { screeningDistributorColumns } from '../distributors/distributors.mapper';
 import type { UpdateScreeningDto } from './dto/update-screening.dto';
 import type { NewScreening } from '../database/schemas/screenings.schema';
 import type { Screening } from './screenings.types';
@@ -120,6 +121,12 @@ export const screeningListColumns = {
   specialLabel: true,
   editionNote: true,
   seriesId: true,
+} as const;
+
+/** The release a screening belongs to, with its distributor. */
+const screeningReleaseRelation = {
+  columns: { url: true },
+  with: { distributor: { columns: screeningDistributorColumns } },
 } as const;
 
 @Injectable()
@@ -231,6 +238,7 @@ export class ScreeningsRepository {
               with: { city: { columns: citySummaryColumns } },
             },
             series: { columns: { slug: true } },
+            release: screeningReleaseRelation,
           },
           where: and(
             gte(schema.screenings.date, startDay),
@@ -296,6 +304,7 @@ export class ScreeningsRepository {
           ),
           with: {
             cinema: { with: { city: true } },
+            release: screeningReleaseRelation,
           },
         },
       },
@@ -766,6 +775,10 @@ export class ScreeningsRepository {
         );
     }
 
+    if (dto.releaseId != null) {
+      await this.assertReleaseOfScreeningMovie(id, dto.releaseId, dto.movieId);
+    }
+
     const { date, series, ...rest } = dto;
     const values: Partial<NewScreening> = { ...rest, updatedAt: new Date() };
     if (date !== undefined) values.date = new Date(date);
@@ -782,6 +795,31 @@ export class ScreeningsRepository {
       where: eq(schema.screenings.id, id),
     });
     return row ?? null;
+  }
+
+  /** A release belongs to one film, so it may only label that film's screenings. */
+  private async assertReleaseOfScreeningMovie(
+    screeningId: number,
+    releaseId: number,
+    newMovieId: number | undefined,
+  ): Promise<void> {
+    const release = await this.db.query.movie_releases.findFirst({
+      where: eq(schema.movie_releases.id, releaseId),
+      columns: { movieId: true },
+    });
+    if (!release)
+      throw new BadRequestException(`releaseId ${releaseId} does not exist`);
+    const screening = await this.db.query.screenings.findFirst({
+      where: eq(schema.screenings.id, screeningId),
+      columns: { movieId: true },
+    });
+    // A missing screening is reported as 404 by the caller.
+    if (!screening) return;
+    const movieId = newMovieId ?? screening.movieId;
+    if (release.movieId !== movieId)
+      throw new BadRequestException(
+        `releaseId ${releaseId} belongs to movie ${release.movieId}, not ${movieId}`,
+      );
   }
 
   async deleteById(id: number): Promise<boolean> {
