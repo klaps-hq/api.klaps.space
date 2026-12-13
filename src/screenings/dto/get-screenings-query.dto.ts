@@ -36,7 +36,7 @@ export class GetScreeningsQueryDto {
     type: String,
     format: 'date',
     description:
-      'Koniec okna włącznie (RRRR-MM-DD). Domyślnie dateFrom + 30 dni. Prosimy o okna do ok. 60 dni.',
+      'Koniec okna włącznie (RRRR-MM-DD). Domyślnie dateFrom + 30 dni. Zalecane okno do ok. 60 dni.',
     example: '2027-01-07',
   })
   @IsOptional()

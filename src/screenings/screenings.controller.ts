@@ -48,10 +48,13 @@ export class ScreeningsController {
     description:
       'Domyślnie od dziś przez 30 dni. Z parametrem movieId odpowiedź to płaska lista seansów (Screening[]), bez grupowania.',
     response: {
-      oneOf: [
-        { type: 'array', items: partnerSchemaRef('ScreeningGroup') },
-        { type: 'array', items: partnerSchemaRef('Screening') },
-      ],
+      type: 'array',
+      items: {
+        oneOf: [
+          partnerSchemaRef('ScreeningGroup'),
+          partnerSchemaRef('Screening'),
+        ],
+      },
     },
   })
   getScreenings(
