@@ -4,6 +4,7 @@ import {
   ScreeningsRepository,
 } from './screenings.repository';
 import { DRIZZLE } from '../database/constants';
+import { isChainCinema } from '../cinemas/cinema-chains';
 
 jest.mock('../lib/chunked-upsert', () => ({
   sortAndChunk: jest.fn((items) => [items]),
@@ -623,7 +624,7 @@ describe('ScreeningsRepository', () => {
   });
 
   describe('findRecentVenueStats', () => {
-    it('should group per cinema, newest first, capped at the limit', async () => {
+    it('should group per cinema, independents first, capped at the limit', async () => {
       const rows = [
         {
           cinemaSlug: 'kino-muzeum',
@@ -648,8 +649,24 @@ describe('ScreeningsRepository', () => {
       // showtimes, cinemas and cities.
       expect(selectChain.innerJoin).toHaveBeenCalledTimes(3);
       expect(selectChain.groupBy).toHaveBeenCalled();
-      expect(selectChain.orderBy).toHaveBeenCalled();
       expect(selectChain.limit).toHaveBeenCalledWith(12);
+    });
+
+    it('should sort chain venues after independents so the limit cannot drop every independent', async () => {
+      selectChain = createChain([]);
+      mockSelect.mockReturnValue(selectChain);
+
+      await repo.findRecentVenueStats({
+        movieId: 7,
+        since: new Date('2026-09-14T00:00:00.000Z'),
+        until: new Date('2026-12-13T00:00:00.000Z'),
+        limit: 12,
+      });
+
+      const [chainFirst, ...rest] = selectChain.orderBy.mock.calls[0];
+      expect(chainFirst).toBe(isChainCinema);
+      // Then newest last screening, then the cinema id as a tie-break.
+      expect(rest).toHaveLength(2);
     });
   });
 
