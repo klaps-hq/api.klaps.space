@@ -99,7 +99,7 @@ describe('partner OpenAPI document', () => {
 
   it('describes the terms of use', () => {
     const description = document.info.description ?? '';
-    expect(description).toContain('Oznaczacie klaps.space jako źródło');
+    expect(description).toContain('Źródło: klaps.space');
     expect(description).toContain('https://klaps.space/filmy/{movie.slug}');
     expect(description).toContain('posterUrl');
     expect(description).toContain('TMDB');

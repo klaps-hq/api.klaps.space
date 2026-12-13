@@ -6,19 +6,21 @@ import { Logger as PinoLogger } from 'nestjs-pino';
 import helmet from 'helmet';
 import compression from 'compression';
 import { json } from 'express';
-import { setupPartnerDocs } from './partners/openapi/partner-openapi';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { setupPartnerDocs } from './partners/openapi/partner-docs';
 
 const DEFAULT_PORT = 5000;
+const API_PREFIX = 'api/v2';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.useLogger(app.get(PinoLogger));
 
   const logger = new Logger('Bootstrap');
   const configService = app.get(ConfigService);
 
   app.use(json({ limit: '5mb' }));
-  app.setGlobalPrefix('api/v2');
+  app.setGlobalPrefix(API_PREFIX);
 
   app.use(
     helmet({
@@ -41,7 +43,7 @@ async function bootstrap() {
   });
 
   // Public partner API docs: /api/v2/docs (UI) and /api/v2/openapi.json.
-  setupPartnerDocs(app);
+  setupPartnerDocs(app, API_PREFIX);
 
   app.useGlobalPipes(
     new ValidationPipe({
