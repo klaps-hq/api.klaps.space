@@ -213,12 +213,13 @@ export class ScreeningsService {
   }
 
   /**
-   * Cinemas where a film played in the look-back window, newest first.
+   * Cinemas where a film played in the look-back window, independent
+   * cinemas first, then newest first.
    *
    * Backs the movie page between screening runs: a classic that played in
    * five cinemas last month is still a page worth indexing, and the list of
    * where it played is the real content that makes it one. The frontend
-   * keeps the page indexable while this list is not empty.
+   * keeps the page indexable while this list holds an independent cinema.
    */
   async getRecentVenues(
     params: GetRecentVenuesParams,

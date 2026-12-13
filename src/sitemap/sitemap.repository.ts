@@ -52,7 +52,9 @@ export class SitemapRepository {
    * `noindex`. Returning the whole catalogue made the frontend cross-check
    * against upcoming screenings only, so movies between runs - indexable
    * pages - were left out of the sitemap. Screenings in chain multiplexes do
-   * not count: a film that only plays there is left out.
+   * not count: a film that only plays there is left out. The page reads its
+   * recent venues from ScreeningsRepository.findRecentVenueStats, which lists
+   * independent cinemas first so its limit agrees with this count.
    */
   async findMovieEntries(): Promise<SitemapRow[]> {
     return this.db

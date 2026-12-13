@@ -611,7 +611,16 @@ export class ScreeningsRepository {
 
   /**
    * Venues where the film played between `since` (inclusive) and `until`
-   * (exclusive), newest last screening first, one row per cinema.
+   * (exclusive), one row per cinema: independent cinemas first, then chain
+   * venues, each newest last screening first.
+   *
+   * The movie page keeps itself indexable when this list holds an
+   * independent cinema, while the film sitemap counts every independent
+   * screening in the window. Sorting by date alone let a multiplex reissue
+   * (Coco, Casino Royale) fill the limit with Multikino and Helios venues and
+   * push the one studio cinema off the list, so the page went `noindex`
+   * while the sitemap still listed it (KLA-87). The independents are also
+   * what the page is about, so they lead the list.
    */
   async findRecentVenueStats(params: {
     movieId: number;
@@ -630,7 +639,8 @@ export class ScreeningsRepository {
   > {
     const lastScreeningDate = max(schema.screenings.date);
 
-    // Same showtime join as the listings, see findRecentMovieStats.
+    // Same showtime join as the listings, see findRecentMovieStats. cinemas.id
+    // breaks date ties, so the limit always cuts the same rows.
     return this.db
       .select({
         cinemaSlug: schema.cinemas.slug,
@@ -661,7 +671,7 @@ export class ScreeningsRepository {
         ),
       )
       .groupBy(schema.cinemas.id, schema.cities.id)
-      .orderBy(desc(lastScreeningDate))
+      .orderBy(isChainCinema, desc(lastScreeningDate), schema.cinemas.id)
       .limit(params.limit);
   }
 
